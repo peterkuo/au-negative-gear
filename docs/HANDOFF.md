@@ -40,3 +40,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs au-negative-gear
 ## 已知限制與下一步
 - 不包含自住房豁免（Main Residence Exemption）、Div 43 折舊扣減資本利得成本基礎回補（Cost Base Clawback）、外國稅務居民附加費與 Medicare Levy Surcharge（MLS）。
 - 待 GH 發布員完成首次公開上線；日後轉正（移除 `Beta`）前須補齊全 18 語系 UI 與 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T19:33:10.529Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/au-negative-gear（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/au-negative-gear/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs au-negative-gear --sync --queue` 投遞至 `webApps` 待合批收錄。
