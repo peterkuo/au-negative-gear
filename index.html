@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="AU Negative Gearing & CGT — estimate Australian investment property negative gearing tax refunds at ATO FY2025–26 marginal rates and 12-month 50% CGT discount savings offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AU Negative Gearing &amp; CGT">
+  <meta property="og:description" content="Estimate Australian property negative gearing tax refunds at ATO FY2025–26 rates and 12-month 50% CGT discount savings offline.">
+  <title>AU Negative Gearing &amp; CGT</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">AU Negative Gearing &amp; CGT</strong>
+          <span class="region-badge" data-text="regionBadge">AU Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span id="heroLabel" class="label" data-text="heroRefundLabel">Est. annual tax refund</span>
+        <span id="statusPill" class="status-pill" data-status="negative">Negatively Geared</span>
+      </div>
+      <div class="hero-metric">
+        <output id="taxRefundValue" dir="ltr">+$0</output>
+        <span id="weeklyOutOfPocket" class="sub-metric num" dir="ltr"></span>
+      </div>
+      <div class="hero-foot">
+        <span class="muted"><span data-text="marginalLabel">Marginal rate</span>: <strong id="marginalRateValue" class="num" dir="ltr">32%</strong></span>
+        <span class="muted"><span data-text="preTaxCashflowLabel">Pre-tax cashflow</span>: <strong id="preTaxCashflowValue" class="num" dir="ltr">$0</strong></span>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <div class="label-row">
+          <label for="salary" class="label" data-text="salaryLabel">Taxable salary / income (AUD/yr)</label>
+          <div class="preset-row" role="group" aria-label="Salary presets">
+            <button type="button" class="pill-xs" data-salary="80000">$80k</button>
+            <button type="button" class="pill-xs" data-salary="120000">$120k</button>
+            <button type="button" class="pill-xs" data-salary="160000">$160k</button>
+            <button type="button" class="pill-xs" data-salary="210000">$210k</button>
+          </div>
+        </div>
+        <div class="stepper">
+          <button id="salaryDown" type="button" aria-label="Decrease salary by $5,000">−5k</button>
+          <input id="salary" type="number" inputmode="numeric" min="0" max="2000000" step="1000" value="120000">
+          <button id="salaryUp" type="button" aria-label="Increase salary by $5,000">+5k</button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="weeklyRent" class="label" data-text="rentLabel">Weekly rent (AUD/wk)</label>
+          <div class="stepper">
+            <button id="rentDown" type="button" aria-label="Decrease weekly rent by $25">−25</button>
+            <input id="weeklyRent" type="number" inputmode="numeric" min="0" max="10000" step="10" value="650">
+            <button id="rentUp" type="button" aria-label="Increase weekly rent by $25">+25</button>
+          </div>
+          <small id="annualRentEquiv" class="muted num"></small>
+        </div>
+
+        <div class="field">
+          <label for="annualInterest" class="label" data-text="interestLabel">Annual loan interest (AUD/yr)</label>
+          <div class="stepper">
+            <button id="interestDown" type="button" aria-label="Decrease loan interest by $1,000">−1k</button>
+            <input id="annualInterest" type="number" inputmode="numeric" min="0" max="500000" step="500" value="40000">
+            <button id="interestUp" type="button" aria-label="Increase loan interest by $1,000">+1k</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="otherExpenses" class="label" data-text="expensesLabel">Holding costs (rates, strata, PM)</label>
+          <div class="stepper">
+            <button id="expensesDown" type="button" aria-label="Decrease holding costs by $500">−500</button>
+            <input id="otherExpenses" type="number" inputmode="numeric" min="0" max="200000" step="100" value="7800">
+            <button id="expensesUp" type="button" aria-label="Increase holding costs by $500">+500</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="depreciation" class="label" data-text="depreciationLabel">Depreciation (Div 40/43, non-cash)</label>
+          <div class="stepper">
+            <button id="depDown" type="button" aria-label="Decrease depreciation by $500">−500</button>
+            <input id="depreciation" type="number" inputmode="numeric" min="0" max="200000" step="500" value="6000">
+            <button id="depUp" type="button" aria-label="Increase depreciation by $500">+500</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bracket-box">
+        <div class="chart-head">
+          <span class="label" data-text="bracketTitle">ATO FY2025–26 Bracket Shift</span>
+          <span id="bracketLegend" class="muted num" dir="ltr"></span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="bracketSvg" viewBox="0 0 640 108" role="img" aria-label="ATO FY2025-26 tax bracket shift chart"></svg>
+        </div>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdGrossRent">Annual rent</span>
+          <strong id="bdRent" class="num" dir="ltr">$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdTotalDed">Total deductions</span>
+          <strong id="bdDed" class="num" dir="ltr">$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdTaxableNet">Taxable rental net</span>
+          <strong id="bdTaxNet" class="num" dir="ltr">$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdAfterTaxYr">After-tax cashflow</span>
+          <strong id="bdAfterCash" class="num" dir="ltr">$0</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card cgt-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="cgtTitle">12-Month 50% CGT Discount Estimator</h2>
+      </div>
+
+      <div class="mode-row" role="group" aria-label="Asset holding period">
+        <button type="button" class="mode-btn" data-held="true" data-text="heldOver12">Held ≥ 12 months (50% discount)</button>
+        <button type="button" class="mode-btn" data-held="false" data-text="heldUnder12">Held &lt; 12 months (0% discount)</button>
+      </div>
+
+      <div class="cgt-inputs">
+        <div class="field">
+          <label for="purchasePrice" class="label" data-text="purchaseLabel">Purchase price (AUD)</label>
+          <div class="stepper">
+            <button id="purchaseDown" type="button" aria-label="Decrease purchase price by $10,000">−10k</button>
+            <input id="purchasePrice" type="number" inputmode="numeric" min="0" max="20000000" step="5000" value="750000">
+            <button id="purchaseUp" type="button" aria-label="Increase purchase price by $10,000">+10k</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="salePrice" class="label" data-text="saleLabel">Projected sale price (AUD)</label>
+          <div class="stepper">
+            <button id="saleDown" type="button" aria-label="Decrease sale price by $10,000">−10k</button>
+            <input id="salePrice" type="number" inputmode="numeric" min="0" max="30000000" step="5000" value="980000">
+            <button id="saleUp" type="button" aria-label="Increase sale price by $10,000">+10k</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="buySellCosts" class="label" data-text="costsLabel">Buying &amp; selling costs (AUD)</label>
+          <div class="stepper">
+            <button id="costsDown" type="button" aria-label="Decrease buying and selling costs by $2,000">−2k</button>
+            <input id="buySellCosts" type="number" inputmode="numeric" min="0" max="5000000" step="1000" value="45000">
+            <button id="costsUp" type="button" aria-label="Increase buying and selling costs by $2,000">+2k</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="cgtGainLabel">Total capital gain</span>
+          <strong id="cgtGain" class="num" dir="ltr">$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="cgtTaxableLabel">Taxable gain</span>
+          <strong id="cgtTaxable" class="num" dir="ltr">$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="cgtBillLabel">Est. CGT payable</span>
+          <strong id="cgtPayable" class="num" dir="ltr">$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="cgtNetLabel">Net gain after CGT</span>
+          <strong id="cgtNetGain" class="num accent-text" dir="ltr">$0</strong>
+        </div>
+      </div>
+
+      <div class="cgt-compare">
+        <div class="compare-head">
+          <span class="label" data-text="cgtCompareTitle">12-month holding comparison</span>
+          <span id="cgtSavingBanner" class="saving-pill num"></span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="cgtSvg" viewBox="0 0 640 86" role="img" aria-label="CGT 12-month 50% discount comparison"></svg>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="shareBtn" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+          <span data-text="share">Share result</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; ATO Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="medicareHeading">Medicare Levy (2%)</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-medicare="true" data-text="medicareOn">Include 2% Medicare Levy (Resident)</button>
+        <button type="button" class="rule-btn" data-medicare="false" data-text="medicareOff">Exclude Medicare Levy (0%)</button>
+      </div>
+      <p data-text="medicareNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer (Australia / AU)</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="au-negative-gear.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=au-negative-gear&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
