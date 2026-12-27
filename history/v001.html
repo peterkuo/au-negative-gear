@@ -1,0 +1,1603 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="AU Negative Gearing & CGT — estimate Australian investment property negative gearing tax refunds at ATO FY2025–26 marginal rates and 12-month 50% CGT discount savings offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AU Negative Gearing &amp; CGT">
+  <meta property="og:description" content="Estimate Australian property negative gearing tax refunds at ATO FY2025–26 rates and 12-month 50% CGT discount savings offline.">
+  <title>AU Negative Gearing &amp; CGT</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head, .chart-head, .label-row, .compare-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill, .saving-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="positive"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="neutral"] { background: var(--soft); color: var(--muted) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#taxRefundValue {
+  font-size: clamp(2rem, 6.5vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.94rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.84rem }
+.accent-text { color: var(--accent) }
+.danger-text { color: var(--danger) }
+
+.preset-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pill-xs {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.pill-xs[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cgt-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 46px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  background: var(--soft);
+  padding: 8px 6px;
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.bracket-box, .cgt-compare {
+  display: grid;
+  gap: 6px;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#bracketSvg, #cgtSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bd-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.bd-cell strong {
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .num-grid { grid-template-columns: 1fr }
+  .cgt-inputs { grid-template-columns: 1fr }
+  .mode-row { grid-template-columns: 1fr }
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-list {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.rule-btn {
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">AU Negative Gearing &amp; CGT</strong>
+          <span class="region-badge" data-text="regionBadge">AU Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span id="heroLabel" class="label" data-text="heroRefundLabel">Est. annual tax refund</span>
+        <span id="statusPill" class="status-pill" data-status="negative">Negatively Geared</span>
+      </div>
+      <div class="hero-metric">
+        <output id="taxRefundValue" dir="ltr">+$0</output>
+        <span id="weeklyOutOfPocket" class="sub-metric num" dir="ltr"></span>
+      </div>
+      <div class="hero-foot">
+        <span class="muted"><span data-text="marginalLabel">Marginal rate</span>: <strong id="marginalRateValue" class="num" dir="ltr">32%</strong></span>
+        <span class="muted"><span data-text="preTaxCashflowLabel">Pre-tax cashflow</span>: <strong id="preTaxCashflowValue" class="num" dir="ltr">$0</strong></span>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <div class="label-row">
+          <label for="salary" class="label" data-text="salaryLabel">Taxable salary / income (AUD/yr)</label>
+          <div class="preset-row" role="group" aria-label="Salary presets">
+            <button type="button" class="pill-xs" data-salary="80000">$80k</button>
+            <button type="button" class="pill-xs" data-salary="120000">$120k</button>
+            <button type="button" class="pill-xs" data-salary="160000">$160k</button>
+            <button type="button" class="pill-xs" data-salary="210000">$210k</button>
+          </div>
+        </div>
+        <div class="stepper">
+          <button id="salaryDown" type="button" aria-label="Decrease salary by $5,000">−5k</button>
+          <input id="salary" type="number" inputmode="numeric" min="0" max="2000000" step="1000" value="120000">
+          <button id="salaryUp" type="button" aria-label="Increase salary by $5,000">+5k</button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="weeklyRent" class="label" data-text="rentLabel">Weekly rent (AUD/wk)</label>
+          <div class="stepper">
+            <button id="rentDown" type="button" aria-label="Decrease weekly rent by $25">−25</button>
+            <input id="weeklyRent" type="number" inputmode="numeric" min="0" max="10000" step="10" value="650">
+            <button id="rentUp" type="button" aria-label="Increase weekly rent by $25">+25</button>
+          </div>
+          <small id="annualRentEquiv" class="muted num"></small>
+        </div>
+
+        <div class="field">
+          <label for="annualInterest" class="label" data-text="interestLabel">Annual loan interest (AUD/yr)</label>
+          <div class="stepper">
+            <button id="interestDown" type="button" aria-label="Decrease loan interest by $1,000">−1k</button>
+            <input id="annualInterest" type="number" inputmode="numeric" min="0" max="500000" step="500" value="40000">
+            <button id="interestUp" type="button" aria-label="Increase loan interest by $1,000">+1k</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="otherExpenses" class="label" data-text="expensesLabel">Holding costs (rates, strata, PM)</label>
+          <div class="stepper">
+            <button id="expensesDown" type="button" aria-label="Decrease holding costs by $500">−500</button>
+            <input id="otherExpenses" type="number" inputmode="numeric" min="0" max="200000" step="100" value="7800">
+            <button id="expensesUp" type="button" aria-label="Increase holding costs by $500">+500</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="depreciation" class="label" data-text="depreciationLabel">Depreciation (Div 40/43, non-cash)</label>
+          <div class="stepper">
+            <button id="depDown" type="button" aria-label="Decrease depreciation by $500">−500</button>
+            <input id="depreciation" type="number" inputmode="numeric" min="0" max="200000" step="500" value="6000">
+            <button id="depUp" type="button" aria-label="Increase depreciation by $500">+500</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bracket-box">
+        <div class="chart-head">
+          <span class="label" data-text="bracketTitle">ATO FY2025–26 Bracket Shift</span>
+          <span id="bracketLegend" class="muted num" dir="ltr"></span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="bracketSvg" viewBox="0 0 640 108" role="img" aria-label="ATO FY2025-26 tax bracket shift chart"></svg>
+        </div>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdGrossRent">Annual rent</span>
+          <strong id="bdRent" class="num" dir="ltr">$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdTotalDed">Total deductions</span>
+          <strong id="bdDed" class="num" dir="ltr">$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdTaxableNet">Taxable rental net</span>
+          <strong id="bdTaxNet" class="num" dir="ltr">$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdAfterTaxYr">After-tax cashflow</span>
+          <strong id="bdAfterCash" class="num" dir="ltr">$0</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card cgt-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="cgtTitle">12-Month 50% CGT Discount Estimator</h2>
+      </div>
+
+      <div class="mode-row" role="group" aria-label="Asset holding period">
+        <button type="button" class="mode-btn" data-held="true" data-text="heldOver12">Held ≥ 12 months (50% discount)</button>
+        <button type="button" class="mode-btn" data-held="false" data-text="heldUnder12">Held &lt; 12 months (0% discount)</button>
+      </div>
+
+      <div class="cgt-inputs">
+        <div class="field">
+          <label for="purchasePrice" class="label" data-text="purchaseLabel">Purchase price (AUD)</label>
+          <div class="stepper">
+            <button id="purchaseDown" type="button" aria-label="Decrease purchase price by $10,000">−10k</button>
+            <input id="purchasePrice" type="number" inputmode="numeric" min="0" max="20000000" step="5000" value="750000">
+            <button id="purchaseUp" type="button" aria-label="Increase purchase price by $10,000">+10k</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="salePrice" class="label" data-text="saleLabel">Projected sale price (AUD)</label>
+          <div class="stepper">
+            <button id="saleDown" type="button" aria-label="Decrease sale price by $10,000">−10k</button>
+            <input id="salePrice" type="number" inputmode="numeric" min="0" max="30000000" step="5000" value="980000">
+            <button id="saleUp" type="button" aria-label="Increase sale price by $10,000">+10k</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="buySellCosts" class="label" data-text="costsLabel">Buying &amp; selling costs (AUD)</label>
+          <div class="stepper">
+            <button id="costsDown" type="button" aria-label="Decrease buying and selling costs by $2,000">−2k</button>
+            <input id="buySellCosts" type="number" inputmode="numeric" min="0" max="5000000" step="1000" value="45000">
+            <button id="costsUp" type="button" aria-label="Increase buying and selling costs by $2,000">+2k</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="cgtGainLabel">Total capital gain</span>
+          <strong id="cgtGain" class="num" dir="ltr">$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="cgtTaxableLabel">Taxable gain</span>
+          <strong id="cgtTaxable" class="num" dir="ltr">$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="cgtBillLabel">Est. CGT payable</span>
+          <strong id="cgtPayable" class="num" dir="ltr">$0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="cgtNetLabel">Net gain after CGT</span>
+          <strong id="cgtNetGain" class="num accent-text" dir="ltr">$0</strong>
+        </div>
+      </div>
+
+      <div class="cgt-compare">
+        <div class="compare-head">
+          <span class="label" data-text="cgtCompareTitle">12-month holding comparison</span>
+          <span id="cgtSavingBanner" class="saving-pill num"></span>
+        </div>
+        <div class="svg-wrap">
+          <svg id="cgtSvg" viewBox="0 0 640 86" role="img" aria-label="CGT 12-month 50% discount comparison"></svg>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="shareBtn" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+          <span data-text="share">Share result</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; ATO Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="medicareHeading">Medicare Levy (2%)</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-medicare="true" data-text="medicareOn">Include 2% Medicare Levy (Resident)</button>
+        <button type="button" class="rule-btn" data-medicare="false" data-text="medicareOff">Exclude Medicare Levy (0%)</button>
+      </div>
+      <p data-text="medicareNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer (Australia / AU)</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=au-negative-gear&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Australia-specific app: UI supports English (en) only.
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "AU Negative Gearing & CGT",
+    "regionBadge": "AU Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & ATO Rules",
+    "close": "Close",
+    "statusNegative": "Negatively Geared",
+    "statusPositive": "Positively Geared",
+    "statusNeutral": "Tax Neutral",
+    "heroRefundLabel": "Est. annual tax refund",
+    "heroExtraTaxLabel": "Est. extra annual tax",
+    "heroNeutralLabel": "Est. annual tax impact",
+    "perYear": "/ yr",
+    "weeklyCostLabel": "After-tax out-of-pocket",
+    "weeklySurplusLabel": "After-tax net surplus",
+    "perWeek": "/ wk",
+    "marginalLabel": "Marginal rate",
+    "preTaxCashflowLabel": "Pre-tax cashflow",
+    "salaryLabel": "Taxable salary / income (AUD/yr)",
+    "rentLabel": "Weekly rent (AUD/wk)",
+    "rentAnnualSuffix": "= A${amt} / yr (52 wks)",
+    "interestLabel": "Annual loan interest (AUD/yr)",
+    "expensesLabel": "Holding costs (rates, strata, PM)",
+    "depreciationLabel": "Depreciation (Div 40/43, non-cash)",
+    "bracketTitle": "ATO FY2025–26 Bracket Shift",
+    "bracketBefore": "Salary",
+    "bracketAfter": "With property",
+    "bdGrossRent": "Annual rent",
+    "bdTotalDed": "Total deductions",
+    "bdTaxableNet": "Taxable rental net",
+    "bdAfterTaxYr": "After-tax cashflow",
+    "cgtTitle": "12-Month 50% CGT Discount Estimator",
+    "heldOver12": "Held ≥ 12 months (50% discount)",
+    "heldUnder12": "Held < 12 months (0% discount)",
+    "purchaseLabel": "Purchase price (AUD)",
+    "saleLabel": "Projected sale price (AUD)",
+    "costsLabel": "Buying & selling costs (AUD)",
+    "cgtGainLabel": "Total capital gain",
+    "cgtTaxableLabel": "Taxable gain",
+    "cgtBillLabel": "Est. CGT payable",
+    "cgtNetLabel": "Net gain after CGT",
+    "cgtCompareTitle": "12-month holding comparison",
+    "cgtUnder12Tag": "< 12m (0% off)",
+    "cgtOver12Tag": "≥ 12m (50% off)",
+    "cgtSavingBanner": "Holding ≥ 12 months saves est. {saving} in CGT",
+    "cgtLossBanner": "Capital loss — $0 CGT payable (losses carry forward only)",
+    "cgtZeroBanner": "No capital gain — $0 CGT payable",
+    "share": "Share result",
+    "reset": "Reset",
+    "shareCopied": "Summary copied to clipboard.",
+    "shareFailed": "Unable to share or copy. Select text on screen to copy.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Australia ATO FY2025–2026 Stage 3 rates & 50% CGT discount). Not official tax, legal, or financial advice.",
+    "medicareHeading": "Medicare Levy (2%)",
+    "medicareOn": "Include 2% Medicare Levy (Resident)",
+    "medicareOff": "Exclude Medicare Levy (0%)",
+    "medicareNote": "Uses ATO FY2025–26 Stage 3 brackets: 0% ($0–$18,200), 16% ($18,201–$45,000), 30% ($45,001–$135,000), 37% ($135,001–$190,000), 45% ($190,001+), plus optional 2% Medicare levy with standard low-income shade-in ($27,222–$34,027).",
+    "regionHeading": "Applicable Region & Disclaimer (Australia / AU)",
+    "regionNotice": "Built strictly for Australian resident individual investment property tax rules (AU). CGT assumes individual ownership under ITAA 1997 Div 115 (50% discount after 12 months; excludes main residence exemption, Div 43 cost-base clawback, foreign resident surcharge, and MLS). Confirm figures with a registered tax agent or the ATO.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "AU Negative Gearing & CGT (ATO FY2025–26)\nSalary: {salary} · Rent: {rent}/wk ({annualRent}/yr)\nInterest: {interest}/yr · Expenses: {expenses}/yr · Deprec.: {deprec}/yr\nTaxable rental net: {rentalNet} · Est. tax impact: {taxImpact}/yr\nAfter-tax cashflow: {afterTaxYr}/yr ({afterTaxWk}/wk)\nCGT ({holding}): Gain {gain} → Est. CGT {cgt} (50% discount saves {saving})"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Pure ATO FY2025-2026 Stage 3 Negative Gearing & 50% CGT Discount calculation engine (AUD).
+// Designed to run identically in browser and Node.js unit tests.
+
+const WEEKS_PER_YEAR = 52;
+
+// ATO FY2025-2026 Resident Individual Tax Brackets (Stage 3, 1 July 2024 onwards)
+const ATO_BRACKETS = Object.freeze([
+  { min: 0, max: 18200, baseTax: 0, rate: 0, label: '$0–$18.2k' },
+  { min: 18200, max: 45000, baseTax: 0, rate: 0.16, label: '$18.2k–$45k' },
+  { min: 45000, max: 135000, baseTax: 4288, rate: 0.30, label: '$45k–$135k' },
+  { min: 135000, max: 190000, baseTax: 31288, rate: 0.37, label: '$135k–$190k' },
+  { min: 190000, max: Infinity, baseTax: 51638, rate: 0.45, label: '$190k+' }
+]);
+
+// Standard single Medicare levy low-income shade-in (ATO benchmark)
+const MEDICARE_LOWER = 27222;
+const MEDICARE_UPPER = 34027;
+const MEDICARE_RATE = 0.02;
+
+function clamp(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeState(raw = {}) {
+  return {
+    schemaVersion: 1,
+    salary: Math.round(clamp(raw.salary, 0, 2000000, 120000)),
+    weeklyRent: Math.round(clamp(raw.weeklyRent, 0, 10000, 650)),
+    annualInterest: Math.round(clamp(raw.annualInterest, 0, 500000, 40000)),
+    otherExpenses: Math.round(clamp(raw.otherExpenses, 0, 200000, 7800)),
+    depreciation: Math.round(clamp(raw.depreciation, 0, 200000, 6000)),
+    includeMedicare: typeof raw.includeMedicare === 'boolean' ? raw.includeMedicare : true,
+    purchasePrice: Math.round(clamp(raw.purchasePrice, 0, 20000000, 750000)),
+    salePrice: Math.round(clamp(raw.salePrice, 0, 30000000, 980000)),
+    buySellCosts: Math.round(clamp(raw.buySellCosts, 0, 5000000, 45000)),
+    held12Months: typeof raw.held12Months === 'boolean' ? raw.held12Months : true
+  };
+}
+
+function calcAtoTax(taxableIncome, includeMedicare = true) {
+  const income = Math.max(0, Number(taxableIncome) || 0);
+  let bracket = ATO_BRACKETS[0];
+  for (const b of ATO_BRACKETS) {
+    if (income > b.min) bracket = b;
+  }
+  const incomeTax = bracket.baseTax + (income - bracket.min) * bracket.rate;
+
+  let medicareLevy = 0;
+  let medicareMarginal = 0;
+  if (includeMedicare && income > MEDICARE_LOWER) {
+    if (income <= MEDICARE_UPPER) {
+      medicareLevy = (income - MEDICARE_LOWER) * 0.10;
+      medicareMarginal = 0.10;
+    } else {
+      medicareLevy = income * MEDICARE_RATE;
+      medicareMarginal = MEDICARE_RATE;
+    }
+  }
+
+  return {
+    income,
+    incomeTax,
+    medicareLevy,
+    totalTax: incomeTax + medicareLevy,
+    baseMarginalRate: bracket.rate,
+    marginalRate: bracket.rate + (income > MEDICARE_UPPER && includeMedicare ? MEDICARE_RATE : medicareMarginal),
+    bracketLabel: bracket.label
+  };
+}
+
+function computeNegativeGearing(rawConfig = {}) {
+  const cfg = normalizeState(rawConfig);
+  const annualRent = cfg.weeklyRent * WEEKS_PER_YEAR;
+  const cashExpenses = cfg.annualInterest + cfg.otherExpenses;
+  const totalDeductions = cashExpenses + cfg.depreciation;
+  const preTaxCashflow = annualRent - cashExpenses;
+  const taxableRentalNet = annualRent - totalDeductions;
+
+  const gearingStatus = taxableRentalNet < -1 ? 'negative'
+    : taxableRentalNet > 1 ? 'positive'
+    : 'neutral';
+
+  const withoutProp = calcAtoTax(cfg.salary, cfg.includeMedicare);
+  const taxableWithProperty = Math.max(0, cfg.salary + taxableRentalNet);
+  const withProp = calcAtoTax(taxableWithProperty, cfg.includeMedicare);
+
+  // Positive taxImpact = annual tax refund/saving from negative gearing; negative = extra tax due
+  const taxImpact = withoutProp.totalTax - withProp.totalTax;
+  const afterTaxCashflow = preTaxCashflow + taxImpact;
+  const weeklyAfterTax = afterTaxCashflow / WEEKS_PER_YEAR;
+  const effectiveSavingRate = taxableRentalNet !== 0
+    ? Math.abs(taxImpact / taxableRentalNet)
+    : withoutProp.marginalRate;
+
+  return {
+    config: cfg,
+    annualRent,
+    cashExpenses,
+    totalDeductions,
+    preTaxCashflow,
+    taxableRentalNet,
+    gearingStatus,
+    taxWithoutProperty: withoutProp.totalTax,
+    taxWithProperty: withProp.totalTax,
+    taxableWithProperty,
+    salaryMarginalRate: withoutProp.marginalRate,
+    afterPropertyMarginalRate: withProp.marginalRate,
+    effectiveSavingRate,
+    taxImpact,
+    afterTaxCashflow,
+    weeklyAfterTax
+  };
+}
+
+function computeCgt(rawConfig = {}, ngResult = null) {
+  const cfg = normalizeState(rawConfig);
+  const ng = ngResult || computeNegativeGearing(cfg);
+  const costBase = cfg.purchasePrice + cfg.buySellCosts;
+  const grossCapitalGain = cfg.salePrice - costBase;
+  const discountRate = cfg.held12Months && grossCapitalGain > 0 ? 0.5 : 0;
+
+  const taxableGainNoDiscount = Math.max(0, grossCapitalGain);
+  const taxableGainDiscounted = Math.max(0, grossCapitalGain * 0.5);
+  const taxableGainSelected = cfg.held12Months ? taxableGainDiscounted : taxableGainNoDiscount;
+
+  const saleYearBaseIncome = Math.max(0, ng.taxableWithProperty);
+  const baseTax = calcAtoTax(saleYearBaseIncome, cfg.includeMedicare).totalTax;
+  const cgtNoDiscount = calcAtoTax(saleYearBaseIncome + taxableGainNoDiscount, cfg.includeMedicare).totalTax - baseTax;
+  const cgtDiscounted = calcAtoTax(saleYearBaseIncome + taxableGainDiscounted, cfg.includeMedicare).totalTax - baseTax;
+  const cgtPayable = cfg.held12Months ? cgtDiscounted : cgtNoDiscount;
+  const discountSaving = Math.max(0, cgtNoDiscount - cgtDiscounted);
+  const netGainAfterCgt = grossCapitalGain - cgtPayable;
+  const effectiveCgtRate = grossCapitalGain > 0 ? cgtPayable / grossCapitalGain : 0;
+
+  return {
+    costBase,
+    grossCapitalGain,
+    discountRate,
+    taxableGainSelected,
+    taxableGainNoDiscount,
+    taxableGainDiscounted,
+    saleYearBaseIncome,
+    cgtNoDiscount,
+    cgtDiscounted,
+    cgtPayable,
+    discountSaving,
+    netGainAfterCgt,
+    effectiveCgtRate
+  };
+}
+
+function evaluateScenario(rawConfig = {}) {
+  const ng = computeNegativeGearing(rawConfig);
+  const cgt = computeCgt(ng.config, ng);
+  return { config: ng.config, ng, cgt };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    ATO_BRACKETS,
+    WEEKS_PER_YEAR,
+    normalizeState,
+    calcAtoTax,
+    computeNegativeGearing,
+    computeCgt,
+    evaluateScenario
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'au-negative-gear.language';
+const stateKey = 'au-negative-gear.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  salary: 120000,
+  weeklyRent: 650,
+  annualInterest: 40000,
+  otherExpenses: 7800,
+  depreciation: 6000,
+  includeMedicare: true,
+  purchasePrice: 750000,
+  salePrice: 980000,
+  buySellCosts: 45000,
+  held12Months: true
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('archive:au-negative-gear:v001:' + stateKey);
+    if (!raw) return normalizeState(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeState(DEFAULT_STATE);
+    return normalizeState(parsed);
+  } catch {
+    return normalizeState(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:au-negative-gear:v001:' + stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:au-negative-gear:v001:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatAud(amount, signed = false) {
+  const n = Math.round(amount);
+  const abs = Math.abs(n).toLocaleString('en-US');
+  if (n < 0) return '−A$' + abs;
+  if (signed && n > 0) return '+A$' + abs;
+  return 'A$' + abs;
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'au-negative-gear', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:au-negative-gear:v001:' + storageKey, choice);
+    else localStorage.removeItem('archive:au-negative-gear:v001:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderBracketChart(ng) {
+  const svg = el('bracketSvg');
+  if (!svg) return;
+  const W = 640;
+  const padL = 16;
+  const padR = 16;
+  const barW = W - padL - padR;
+  const maxScale = Math.max(240000, ng.config.salary * 1.12);
+  const xOf = v => padL + Math.min(1, Math.max(0, v / maxScale)) * barW;
+
+  const tiers = [
+    { min: 0, max: 18200, color: '#e6eee9', rate: '0%' },
+    { min: 18200, max: 45000, color: '#d5e4db', rate: '16%' },
+    { min: 45000, max: 135000, color: '#b7d0c2', rate: '30%' },
+    { min: 135000, max: 190000, color: '#e9d3b0', rate: '37%' },
+    { min: 190000, max: maxScale, color: '#e8c4be', rate: '45%' }
+  ];
+
+  const nodes = [];
+  const barY = 38;
+  const barH = 26;
+
+  for (const tier of tiers) {
+    const x1 = xOf(tier.min);
+    const x2 = xOf(Math.min(maxScale, tier.max));
+    if (x2 <= x1) continue;
+    nodes.push(svgEl('rect', {
+      x: x1, y: barY, width: Math.max(1, x2 - x1), height: barH,
+      fill: tier.color, stroke: '#fffef9', 'stroke-width': 1
+    }));
+    if (x2 - x1 >= 34) {
+      nodes.push(svgEl('text', {
+        x: (x1 + x2) / 2, y: barY + 17,
+        'text-anchor': 'middle', fill: '#252f28', 'font-size': 11, 'font-weight': 600
+      }, tier.rate));
+    }
+  }
+
+  // Bracket boundary ticks
+  const ticks = [
+    { val: 18200, label: '$18.2k' },
+    { val: 45000, label: '$45k' },
+    { val: 135000, label: '$135k' },
+    { val: 190000, label: '$190k' }
+  ];
+  for (const tk of ticks) {
+    const x = xOf(tk.val);
+    nodes.push(svgEl('line', {
+      x1: x, y1: barY + barH, x2: x, y2: barY + barH + 5,
+      stroke: '#5b665e', 'stroke-width': 1
+    }));
+    nodes.push(svgEl('text', {
+      x, y: barY + barH + 17,
+      'text-anchor': 'middle', fill: '#5b665e', 'font-size': 10.5
+    }, tk.label));
+  }
+
+  // Salary vs After-property marker pins
+  const xSal = xOf(ng.config.salary);
+  const xAfter = xOf(ng.taxableWithProperty);
+  const shifted = Math.abs(xSal - xAfter) > 4;
+
+  if (shifted) {
+    const leftX = Math.min(xSal, xAfter);
+    const spanW = Math.abs(xSal - xAfter);
+    nodes.push(svgEl('rect', {
+      x: leftX, y: barY - 6, width: spanW, height: 4,
+      rx: 2, fill: ng.taxableRentalNet <= 0 ? '#2f5746' : '#9a5b13'
+    }));
+  }
+
+  // Salary pin (top)
+  nodes.push(svgEl('circle', {
+    cx: xSal, cy: barY + barH / 2, r: 5.5,
+    fill: '#252f28', stroke: '#fffef9', 'stroke-width': 1.8
+  }));
+  nodes.push(svgEl('text', {
+    x: Math.min(W - 44, Math.max(44, xSal)), y: 20,
+    'text-anchor': 'middle', fill: '#252f28', 'font-size': 11, 'font-weight': 700
+  }, `Salary A$${Math.round(ng.config.salary / 1000)}k`));
+
+  // After-property pin
+  nodes.push(svgEl('circle', {
+    cx: xAfter, cy: barY + barH / 2, r: 5.5,
+    fill: '#2f5746', stroke: '#fffef9', 'stroke-width': 1.8
+  }));
+  nodes.push(svgEl('text', {
+    x: Math.min(W - 50, Math.max(50, xAfter)), y: 98,
+    'text-anchor': 'middle', fill: '#2f5746', 'font-size': 11, 'font-weight': 700
+  }, `After Prop. A$${Math.round(ng.taxableWithProperty / 1000)}k`));
+
+  svg.replaceChildren(...nodes);
+}
+
+function renderCgtChart(cgt, held12Months) {
+  const svg = el('cgtSvg');
+  if (!svg) return;
+  const W = 640;
+  const labelW = 112;
+  const rightPad = 104;
+  const trackW = W - labelW - rightPad;
+  const maxVal = Math.max(1000, cgt.cgtNoDiscount);
+
+  const rows = [
+    {
+      label: messages[currentLang()].cgtUnder12Tag,
+      value: cgt.cgtNoDiscount,
+      y: 16,
+      active: !held12Months,
+      color: !held12Months ? '#a63429' : '#c6c3b6'
+    },
+    {
+      label: messages[currentLang()].cgtOver12Tag,
+      value: cgt.cgtDiscounted,
+      y: 50,
+      active: held12Months,
+      color: held12Months ? '#2f5746' : '#c6c3b6'
+    }
+  ];
+
+  const nodes = [];
+  for (const r of rows) {
+    const w = cgt.grossCapitalGain > 0 ? Math.max(4, (r.value / maxVal) * trackW) : 4;
+    nodes.push(svgEl('text', {
+      x: 10, y: r.y + 15,
+      fill: r.active ? '#252f28' : '#5b665e',
+      'font-size': 12,
+      'font-weight': r.active ? 700 : 500
+    }, r.label));
+    nodes.push(svgEl('rect', {
+      x: labelW, y: r.y + 2, width: trackW, height: 18,
+      rx: 6, fill: '#ebe8dd'
+    }));
+    nodes.push(svgEl('rect', {
+      x: labelW, y: r.y + 2, width: w, height: 18,
+      rx: 6, fill: r.color
+    }));
+    nodes.push(svgEl('text', {
+      x: labelW + trackW + 10, y: r.y + 15,
+      fill: r.active ? '#252f28' : '#5b665e',
+      'font-size': 12,
+      'font-weight': r.active ? 700 : 500
+    }, formatAud(r.value)));
+  }
+
+  svg.replaceChildren(...nodes);
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const res = evaluateScenario(state);
+  state = res.config;
+  const { ng, cgt } = res;
+
+  // Hero card
+  const pill = el('statusPill');
+  const statusLabels = {
+    negative: t.statusNegative,
+    positive: t.statusPositive,
+    neutral: t.statusNeutral
+  };
+  pill.dataset.status = ng.gearingStatus;
+  pill.textContent = statusLabels[ng.gearingStatus];
+
+  const heroLabel = el('heroLabel');
+  heroLabel.textContent = ng.taxImpact > 0 ? t.heroRefundLabel
+    : ng.taxImpact < 0 ? t.heroExtraTaxLabel
+    : t.heroNeutralLabel;
+
+  const refundEl = el('taxRefundValue');
+  refundEl.textContent = formatAud(ng.taxImpact, true) + ' ' + t.perYear;
+  refundEl.className = ng.taxImpact > 0 ? 'accent-text' : ng.taxImpact < 0 ? 'danger-text' : '';
+
+  const wkEl = el('weeklyOutOfPocket');
+  const wkPrefix = ng.weeklyAfterTax < 0 ? t.weeklyCostLabel : t.weeklySurplusLabel;
+  wkEl.textContent = `${wkPrefix}: ${formatAud(ng.weeklyAfterTax, true)} ${t.perWeek}`;
+
+  el('marginalRateValue').textContent = (ng.salaryMarginalRate * 100).toFixed(0) + '%';
+  el('preTaxCashflowValue').textContent = formatAud(ng.preTaxCashflow, true);
+
+  // Sync preset & toggle buttons
+  for (const btn of document.querySelectorAll('[data-salary]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.salary) === state.salary));
+  }
+  for (const btn of document.querySelectorAll('[data-held]')) {
+    btn.setAttribute('aria-pressed', String((btn.dataset.held === 'true') === state.held12Months));
+  }
+  for (const btn of document.querySelectorAll('[data-medicare]')) {
+    btn.setAttribute('aria-pressed', String((btn.dataset.medicare === 'true') === state.includeMedicare));
+  }
+
+  // Sync numeric inputs cleanly
+  const syncInput = (id, val) => {
+    const node = el(id);
+    if (node && document.activeElement !== node) node.value = String(val);
+  };
+  syncInput('salary', state.salary);
+  syncInput('weeklyRent', state.weeklyRent);
+  syncInput('annualInterest', state.annualInterest);
+  syncInput('otherExpenses', state.otherExpenses);
+  syncInput('depreciation', state.depreciation);
+  syncInput('purchasePrice', state.purchasePrice);
+  syncInput('salePrice', state.salePrice);
+  syncInput('buySellCosts', state.buySellCosts);
+
+  el('annualRentEquiv').textContent = t.rentAnnualSuffix.replace('{amt}', Math.round(ng.annualRent).toLocaleString('en-US'));
+  el('bracketLegend').textContent = `${formatAud(state.salary)} → ${formatAud(ng.taxableWithProperty)}`;
+
+  // Negative gearing breakdown
+  el('bdRent').textContent = formatAud(ng.annualRent);
+  el('bdDed').textContent = formatAud(ng.totalDeductions);
+  el('bdTaxNet').textContent = formatAud(ng.taxableRentalNet, true);
+  el('bdAfterCash').textContent = formatAud(ng.afterTaxCashflow, true);
+
+  // CGT breakdown
+  el('cgtGain').textContent = formatAud(cgt.grossCapitalGain, true);
+  el('cgtTaxable').textContent = formatAud(cgt.taxableGainSelected);
+  el('cgtPayable').textContent = formatAud(cgt.cgtPayable);
+  el('cgtNetGain').textContent = formatAud(cgt.netGainAfterCgt, true);
+
+  const banner = el('cgtSavingBanner');
+  if (cgt.grossCapitalGain < 0) {
+    banner.textContent = t.cgtLossBanner;
+  } else if (cgt.grossCapitalGain === 0) {
+    banner.textContent = t.cgtZeroBanner;
+  } else {
+    banner.textContent = t.cgtSavingBanner.replace('{saving}', formatAud(cgt.discountSaving));
+  }
+
+  renderBracketChart(ng);
+  renderCgtChart(cgt, state.held12Months);
+}
+
+// Wire numeric controls & steppers
+function bindNumericControl(inputId, downId, upId, key, stepDelta, minVal) {
+  const input = el(inputId);
+  const apply = next => {
+    state = normalizeState({ ...state, [key]: Math.max(minVal, next) });
+    saveState();
+    render();
+  };
+  el(downId).onclick = () => apply(state[key] - stepDelta);
+  el(upId).onclick = () => apply(state[key] + stepDelta);
+  input.oninput = () => {
+    const v = Number(input.value);
+    if (Number.isFinite(v) && v >= minVal) apply(v);
+  };
+  input.onblur = () => { input.value = String(state[key]); };
+}
+
+bindNumericControl('salary', 'salaryDown', 'salaryUp', 'salary', 5000, 0);
+bindNumericControl('weeklyRent', 'rentDown', 'rentUp', 'weeklyRent', 25, 0);
+bindNumericControl('annualInterest', 'interestDown', 'interestUp', 'annualInterest', 1000, 0);
+bindNumericControl('otherExpenses', 'expensesDown', 'expensesUp', 'otherExpenses', 500, 0);
+bindNumericControl('depreciation', 'depDown', 'depUp', 'depreciation', 500, 0);
+bindNumericControl('purchasePrice', 'purchaseDown', 'purchaseUp', 'purchasePrice', 10000, 0);
+bindNumericControl('salePrice', 'saleDown', 'saleUp', 'salePrice', 10000, 0);
+bindNumericControl('buySellCosts', 'costsDown', 'costsUp', 'buySellCosts', 2000, 0);
+
+for (const btn of document.querySelectorAll('[data-salary]')) {
+  btn.onclick = () => {
+    state = normalizeState({ ...state, salary: Number(btn.dataset.salary) });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-held]')) {
+  btn.onclick = () => {
+    state = normalizeState({ ...state, held12Months: btn.dataset.held === 'true' });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-medicare]')) {
+  btn.onclick = () => {
+    state = normalizeState({ ...state, includeMedicare: btn.dataset.medicare === 'true' });
+    saveState();
+    render();
+  };
+}
+
+function buildShareSummary() {
+  const code = currentLang();
+  const t = messages[code];
+  const { ng, cgt } = evaluateScenario(state);
+  return t.summaryTemplate
+    .replace('{salary}', formatAud(state.salary))
+    .replace('{rent}', formatAud(state.weeklyRent))
+    .replace('{annualRent}', formatAud(ng.annualRent))
+    .replace('{interest}', formatAud(state.annualInterest))
+    .replace('{expenses}', formatAud(state.otherExpenses))
+    .replace('{deprec}', formatAud(state.depreciation))
+    .replace('{rentalNet}', formatAud(ng.taxableRentalNet, true))
+    .replace('{taxImpact}', formatAud(ng.taxImpact, true))
+    .replace('{afterTaxYr}', formatAud(ng.afterTaxCashflow, true))
+    .replace('{afterTaxWk}', formatAud(ng.weeklyAfterTax, true))
+    .replace('{holding}', state.held12Months ? '≥12m, 50% off' : '<12m, 0% off')
+    .replace('{gain}', formatAud(cgt.grossCapitalGain, true))
+    .replace('{cgt}', formatAud(cgt.cgtPayable))
+    .replace('{saving}', formatAud(cgt.discountSaving));
+}
+
+el('shareBtn').onclick = async () => {
+  const t = messages[currentLang()];
+  const text = buildShareSummary();
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: t.appTitle, text });
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.shareCopied);
+      return;
+    }
+  } catch {
+    // Fall through to toast notice.
+  }
+  showToast(t.shareFailed);
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeState(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeState(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+// Global keyboard shortcut '?' to open Help when not typing in an input
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+// Global error boundary fallback
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'au-negative-gear-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
