@@ -1,0 +1,64 @@
+{
+  "version": "1.2.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "AU-AUD-INCOME: Strict non-negative AUD parser (0.00..10000000.00, 2dp / cents, ungrouped, unsigned)",
+      "regional": true
+    },
+    "otherTaxableIncomeAudField": {
+      "kind": "field",
+      "basis": "Annual salary / other assessable income in AUD (0.00..10000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "grossRentAudField": {
+      "kind": "field",
+      "basis": "Annual gross rental income in AUD (0.00..5000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "deductibleExpensesAudField": {
+      "kind": "field",
+      "basis": "Annual deductible property expenses in AUD (0.00..5000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "includeMedicareLevyField": {
+      "kind": "field",
+      "basis": "Include 2% Resident Medicare Levy enum (1 / 0)",
+      "regional": true
+    },
+    "bracket45kCliff": {
+      "kind": "boundary",
+      "basis": "ATO FY 2026-27 bracket transition at $45,000: 15%+2% (1700 bps) <= $45,000 vs 30%+2% (3200 bps) > $45,000",
+      "regional": true
+    },
+    "bracket135kCliff": {
+      "kind": "boundary",
+      "basis": "ATO FY 2026-27 bracket transition at $135,000: 30%+2% (3200 bps) <= $135,000 vs 37%+2% (3900 bps) > $135,000",
+      "regional": true
+    },
+    "bracket190kCliff": {
+      "kind": "boundary",
+      "basis": "ATO FY 2026-27 bracket transition at $190,000: 37%+2% (3900 bps) <= $190,000 vs 45%+2% (4700 bps) > $190,000",
+      "regional": true
+    }
+  }
+}

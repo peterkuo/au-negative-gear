@@ -1,285 +1,213 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="AU">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="AU Negative Gearing & CGT — estimate Australian investment property negative gearing tax refunds at ATO FY2025–26 marginal rates and 12-month 50% CGT discount savings offline.">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Calculate Australian investment property negative gearing tax savings and after-tax cashflow using ATO FY 2026–27 resident tax brackets (15%/30%/37%/45% + 2% Medicare Levy) offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="AU Negative Gearing &amp; CGT">
-  <meta property="og:description" content="Estimate Australian property negative gearing tax refunds at ATO FY2025–26 rates and 12-month 50% CGT discount savings offline.">
-  <title>AU Negative Gearing &amp; CGT</title>
+  <meta property="og:title" content="AU Negative Gearing Tax Calculator (FY 2026–27)">
+  <meta property="og:description" content="Offline calculator for Australia ATO FY 2026–27 negative gearing rental loss tax offset with the enacted 15% lowest resident tax bracket.">
+  <title>AU Negative Gearing Tax Calculator (FY 2026–27)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
-  <script defer src="./versions.js"></script>
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Skip to calculator</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">AU Negative Gearing &amp; CGT</strong>
-          <span class="region-badge" data-text="regionBadge">AU Only</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M6 12l6-5 6 5M8 11v7h8v-7" fill="none"></path>
+          </svg>
+          <strong data-text="appName">AU Negative Gearing 2026–27</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">Australia · ATO FY 2026–27 Resident Rates (15% / 30% / 37% / 45% + 2% Medicare)</span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">Language</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="en" selected>EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="au-negative-gear-offline.html" data-text="offlineSave" data-title="offlineTitle">Offline version</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">About</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span id="heroLabel" class="label" data-text="heroRefundLabel">Est. annual tax refund</span>
-        <span id="statusPill" class="status-pill" data-status="negative">Negatively Geared</span>
-      </div>
-      <div class="hero-metric">
-        <output id="taxRefundValue" dir="ltr">+$0</output>
-        <span id="weeklyOutOfPocket" class="sub-metric num" dir="ltr"></span>
-      </div>
-      <div class="hero-foot">
-        <span class="muted"><span data-text="marginalLabel">Marginal rate</span>: <strong id="marginalRateValue" class="num" dir="ltr">32%</strong></span>
-        <span class="muted"><span data-text="preTaxCashflowLabel">Pre-tax cashflow</span>: <strong id="preTaxCashflowValue" class="num" dir="ltr">$0</strong></span>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">ATO FY 2026–27 (eff. 2026-07-01): 0% ($0–$18.2k) · 15% ($18.2k–$45k) · 30% ($45k–$135k) · 37% ($135k–$190k) · 45% (&gt;$190k) + 2% Medicare</span>
+    </div>
+
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="Negative Gearing Summary">
+      <div class="ms-item"><span data-text="msSaving">Tax Impact</span><strong id="msSavingVal">+A$4,800.00</strong></div>
+      <div class="ms-item"><span data-text="msNetRent">Net Rental</span><strong id="msNetRentVal">-A$15,000.00</strong></div>
+      <div class="ms-item"><span data-text="msAfterTax">After-Tax</span><strong id="msAfterTaxVal">-A$10,200.00</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="field">
-        <div class="label-row">
-          <label for="salary" class="label" data-text="salaryLabel">Taxable salary / income (AUD/yr)</label>
-          <div class="preset-row" role="group" aria-label="Salary presets">
-            <button type="button" class="pill-xs" data-salary="80000">$80k</button>
-            <button type="button" class="pill-xs" data-salary="120000">$120k</button>
-            <button type="button" class="pill-xs" data-salary="160000">$160k</button>
-            <button type="button" class="pill-xs" data-salary="210000">$210k</button>
-          </div>
-        </div>
-        <div class="stepper">
-          <button id="salaryDown" type="button" aria-label="Decrease salary by $5,000">−5k</button>
-          <input id="salary" type="number" inputmode="numeric" min="0" max="2000000" step="1000" value="120000">
-          <button id="salaryUp" type="button" aria-label="Increase salary by $5,000">+5k</button>
-        </div>
-      </div>
-
-      <div class="num-grid">
-        <div class="field">
-          <label for="weeklyRent" class="label" data-text="rentLabel">Weekly rent (AUD/wk)</label>
-          <div class="stepper">
-            <button id="rentDown" type="button" aria-label="Decrease weekly rent by $25">−25</button>
-            <input id="weeklyRent" type="number" inputmode="numeric" min="0" max="10000" step="10" value="650">
-            <button id="rentUp" type="button" aria-label="Increase weekly rent by $25">+25</button>
-          </div>
-          <small id="annualRentEquiv" class="muted num"></small>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Income, Rent &amp; Expenses (FY 2026–27)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Reset</button>
         </div>
 
-        <div class="field">
-          <label for="annualInterest" class="label" data-text="interestLabel">Annual loan interest (AUD/yr)</label>
-          <div class="stepper">
-            <button id="interestDown" type="button" aria-label="Decrease loan interest by $1,000">−1k</button>
-            <input id="annualInterest" type="number" inputmode="numeric" min="0" max="500000" step="500" value="40000">
-            <button id="interestUp" type="button" aria-label="Increase loan interest by $1,000">+1k</button>
-          </div>
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="midIncomeLoss" data-text="presetMid">$120k · -$15k Loss</button>
+          <button type="button" class="chip" data-preset="highIncomeLoss" data-text="presetHigh">$180k · -$20k Loss</button>
+          <button type="button" class="chip" data-preset="lowBracket15" data-text="presetLow15">$40k · 15% Bracket</button>
+          <button type="button" class="chip" data-preset="positiveGeared" data-text="presetPos">$100k · +$10k Profit</button>
         </div>
 
-        <div class="field">
-          <label for="otherExpenses" class="label" data-text="expensesLabel">Holding costs (rates, strata, PM)</label>
-          <div class="stepper">
-            <button id="expensesDown" type="button" aria-label="Decrease holding costs by $500">−500</button>
-            <input id="otherExpenses" type="number" inputmode="numeric" min="0" max="200000" step="100" value="7800">
-            <button id="expensesUp" type="button" aria-label="Increase holding costs by $500">+500</button>
+        <div class="fields-grid">
+          <div class="field field-wide">
+            <label for="otherTaxableIncomeAud" data-text="lblIncome">Other Taxable Income (AUD/yr)</label>
+            <input id="otherTaxableIncomeAud" name="otherTaxableIncomeAud" type="text" inputmode="decimal" autocomplete="off" value="120000.00">
+            <small class="hint" data-text="hintIncome">Annual salary and other assessable income before rental result (0–10,000,000 AUD, ungrouped).</small>
+          </div>
+          <div class="field">
+            <label for="grossRentAud" data-text="lblRent">Annual Gross Rent (AUD/yr)</label>
+            <input id="grossRentAud" name="grossRentAud" type="text" inputmode="decimal" autocomplete="off" value="30000.00">
+            <small class="hint" data-text="hintRent">Total annual rental income received from the investment property (0–5,000,000 AUD).</small>
+          </div>
+          <div class="field">
+            <label for="deductibleExpensesAud" data-text="lblExpenses">Deductible Expenses (AUD/yr)</label>
+            <input id="deductibleExpensesAud" name="deductibleExpensesAud" type="text" inputmode="decimal" autocomplete="off" value="45000.00">
+            <small class="hint" data-text="hintExpenses">Annual loan interest, council rates, insurance, management fees, and depreciation (0–5,000,000 AUD).</small>
+          </div>
+          <div class="field field-wide">
+            <label for="includeMedicareLevy" data-text="lblMedicare">Resident Medicare Levy (2%)</label>
+            <select id="includeMedicareLevy" name="includeMedicareLevy">
+              <option value="1" data-text="optMedYes" selected>Yes (+2% Medicare Levy)</option>
+              <option value="0" data-text="optMedNo">No (0% / Exempt)</option>
+            </select>
+            <small class="hint" data-text="hintMedicare">Australian residents generally pay a 2% Medicare Levy on taxable income (excludes low-income shade-in &amp; MLS).</small>
           </div>
         </div>
 
-        <div class="field">
-          <label for="depreciation" class="label" data-text="depreciationLabel">Depreciation (Div 40/43, non-cash)</label>
-          <div class="stepper">
-            <button id="depDown" type="button" aria-label="Decrease depreciation by $500">−500</button>
-            <input id="depreciation" type="number" inputmode="numeric" min="0" max="200000" step="500" value="6000">
-            <button id="depUp" type="button" aria-label="Increase depreciation by $500">+500</button>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Save in this browser</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Clear saved data</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confirm clear?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancel</button>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="bracket-box">
-        <div class="chart-head">
-          <span class="label" data-text="bracketTitle">ATO FY2025–26 Bracket Shift</span>
-          <span id="bracketLegend" class="muted num" dir="ltr"></span>
-        </div>
-        <div class="svg-wrap">
-          <svg id="bracketSvg" viewBox="0 0 640 108" role="img" aria-label="ATO FY2025-26 tax bracket shift chart"></svg>
-        </div>
-      </div>
-
-      <div class="breakdown-grid">
-        <div class="bd-cell">
-          <span data-text="bdGrossRent">Annual rent</span>
-          <strong id="bdRent" class="num" dir="ltr">$0</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdTotalDed">Total deductions</span>
-          <strong id="bdDed" class="num" dir="ltr">$0</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdTaxableNet">Taxable rental net</span>
-          <strong id="bdTaxNet" class="num" dir="ltr">$0</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdAfterTaxYr">After-tax cashflow</span>
-          <strong id="bdAfterCash" class="num" dir="ltr">$0</strong>
-        </div>
-      </div>
-    </section>
-
-    <section class="card cgt-card">
-      <div class="chart-head">
-        <h2 class="chart-title" data-text="cgtTitle">12-Month 50% CGT Discount Estimator</h2>
-      </div>
-
-      <div class="mode-row" role="group" aria-label="Asset holding period">
-        <button type="button" class="mode-btn" data-held="true" data-text="heldOver12">Held ≥ 12 months (50% discount)</button>
-        <button type="button" class="mode-btn" data-held="false" data-text="heldUnder12">Held &lt; 12 months (0% discount)</button>
-      </div>
-
-      <div class="cgt-inputs">
-        <div class="field">
-          <label for="purchasePrice" class="label" data-text="purchaseLabel">Purchase price (AUD)</label>
-          <div class="stepper">
-            <button id="purchaseDown" type="button" aria-label="Decrease purchase price by $10,000">−10k</button>
-            <input id="purchasePrice" type="number" inputmode="numeric" min="0" max="20000000" step="5000" value="750000">
-            <button id="purchaseUp" type="button" aria-label="Increase purchase price by $10,000">+10k</button>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">FY 2026–27 Tax Impact Estimate</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copy</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Export CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Share</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Print A4</button>
           </div>
         </div>
 
-        <div class="field">
-          <label for="salePrice" class="label" data-text="saleLabel">Projected sale price (AUD)</label>
-          <div class="stepper">
-            <button id="saleDown" type="button" aria-label="Decrease sale price by $10,000">−10k</button>
-            <input id="salePrice" type="number" inputmode="numeric" min="0" max="30000000" step="5000" value="980000">
-            <button id="saleUp" type="button" aria-label="Increase sale price by $10,000">+10k</button>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span id="kpiSavingLabel" class="kpi-label" data-text="kpiSaving">Annual Tax Saving / Refund</span>
+            <strong id="kpiSavingVal" class="kpi-value">+A$4,800.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiNetRent">Pre-Tax Net Rental Result</span>
+            <strong id="kpiNetRentVal" class="kpi-value">-A$15,000.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiAfterTax">After-Tax Annual Cashflow</span>
+            <strong id="kpiAfterTaxVal" class="kpi-value">-A$10,200.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiTaxableAfter">Taxable Income With Property</span>
+            <strong id="kpiTaxableAfterVal" class="kpi-value">A$105,000.00</strong>
           </div>
         </div>
 
-        <div class="field">
-          <label for="buySellCosts" class="label" data-text="costsLabel">Buying &amp; selling costs (AUD)</label>
-          <div class="stepper">
-            <button id="costsDown" type="button" aria-label="Decrease buying and selling costs by $2,000">−2k</button>
-            <input id="buySellCosts" type="number" inputmode="numeric" min="0" max="5000000" step="1000" value="45000">
-            <button id="costsUp" type="button" aria-label="Increase buying and selling costs by $2,000">+2k</button>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">ATO FY 2026–27 Tax Comparison Breakdown</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowStatus">Gearing Status</dt><dd id="rowStatusVal">—</dd></div>
+            <div><dt data-text="rowNetRent">Net Rental Result (Rent − Expenses)</dt><dd id="rowNetRentVal">—</dd></div>
+            <div><dt data-text="rowTaxableBefore">Taxable Income (Before Property)</dt><dd id="rowTaxableBeforeVal">—</dd></div>
+            <div><dt data-text="rowTaxableAfter">Taxable Income (With Property)</dt><dd id="rowTaxableAfterVal">—</dd></div>
+            <div><dt data-text="rowMarginal">Marginal Rate (Before → After)</dt><dd id="rowMarginalVal">—</dd></div>
+            <div><dt data-text="rowIncomeTaxBefore">Income Tax Before Property</dt><dd id="rowIncomeTaxBeforeVal">—</dd></div>
+            <div><dt data-text="rowMedicareBefore">Medicare Levy Before (2%)</dt><dd id="rowMedicareBeforeVal">—</dd></div>
+            <div><dt data-text="rowTotalTaxBefore">Total Tax Before Property</dt><dd id="rowTotalTaxBeforeVal">—</dd></div>
+            <div><dt data-text="rowIncomeTaxAfter">Income Tax With Property</dt><dd id="rowIncomeTaxAfterVal">—</dd></div>
+            <div><dt data-text="rowMedicareAfter">Medicare Levy With Property</dt><dd id="rowMedicareAfterVal">—</dd></div>
+            <div><dt data-text="rowTotalTaxAfter">Total Tax With Property</dt><dd id="rowTotalTaxAfterVal">—</dd></div>
+            <div><dt data-text="rowTaxSaving">Net Tax Saving / (−Extra Tax)</dt><dd id="rowTaxSavingVal">—</dd></div>
+            <div><dt data-text="rowAfterTax">After-Tax Property Cashflow</dt><dd id="rowAfterTaxVal">—</dd></div>
+          </dl>
+        </div>
+
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Clipboard blocked — select and copy the text below:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Close</button>
           </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
         </div>
-      </div>
+      </section>
+    </div>
 
-      <div class="breakdown-grid">
-        <div class="bd-cell">
-          <span data-text="cgtGainLabel">Total capital gain</span>
-          <strong id="cgtGain" class="num" dir="ltr">$0</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="cgtTaxableLabel">Taxable gain</span>
-          <strong id="cgtTaxable" class="num" dir="ltr">$0</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="cgtBillLabel">Est. CGT payable</span>
-          <strong id="cgtPayable" class="num" dir="ltr">$0</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="cgtNetLabel">Net gain after CGT</span>
-          <strong id="cgtNetGain" class="num accent-text" dir="ltr">$0</strong>
-        </div>
-      </div>
-
-      <div class="cgt-compare">
-        <div class="compare-head">
-          <span class="label" data-text="cgtCompareTitle">12-month holding comparison</span>
-          <span id="cgtSavingBanner" class="saving-pill num"></span>
-        </div>
-        <div class="svg-wrap">
-          <svg id="cgtSvg" viewBox="0 0 640 86" role="img" aria-label="CGT 12-month 50% discount comparison"></svg>
-        </div>
-      </div>
-
-      <div class="action-row">
-        <button id="shareBtn" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
-          <span data-text="share">Share result</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Official ATO Sources (FY 2026–27) &amp; Scope Limits</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents" target="_blank" rel="noopener noreferrer">Australian Taxation Office (ATO) — Individual Income Tax Rates for Australian Residents (FY 2026–27: 15% Lowest Bracket)</a></li>
+        <li><a href="https://www.ato.gov.au/individuals-and-families/investments-and-assets/residential-rental-properties" target="_blank" rel="noopener noreferrer">Australian Taxation Office (ATO) — Rental Properties &amp; Negative Gearing Deductions</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; ATO Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <section class="help-section">
-      <h3 data-text="medicareHeading">Medicare Levy (2%)</h3>
-      <div class="rule-list" role="group">
-        <button type="button" class="rule-btn" data-medicare="true" data-text="medicareOn">Include 2% Medicare Levy (Resident)</button>
-        <button type="button" class="rule-btn" data-medicare="false" data-text="medicareOff">Exclude Medicare Levy (0%)</button>
-      </div>
-      <p data-text="medicareNote"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer (Australia / AU)</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">About</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Close</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>au-negative-gear-fy2026-27</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="au-negative-gear.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Automatic online updates</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Check for updates</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=au-negative-gear&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

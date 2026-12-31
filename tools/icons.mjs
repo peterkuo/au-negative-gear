@@ -1,4 +1,4 @@
-// Minimalist house-roof + tax-step bar icon for au-negative-gear (#f5f3ec on #2f5746 eucalyptus sage).
+// Australia Negative Gearing Tax Calculator emblem icon generator (180, 192, 512 PNG)
 import { deflateSync, crc32 } from 'node:zlib';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -7,40 +7,31 @@ function number(n) {
   b.writeUInt32BE(n);
   return b;
 }
-
 function chunk(type, data) {
   const input = Buffer.concat([Buffer.from(type), data]);
   return Buffer.concat([number(data.length), input, number(crc32(input))]);
 }
 
-function distToSegment(px, py, x1, y1, x2, y2) {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const len2 = dx * dx + dy * dy;
-  if (len2 === 0) return Math.hypot(px - x1, py - y1);
-  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
-  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
-}
-
 mkdirSync('icons', { recursive: true });
 for (const n of [180, 192, 512]) {
   const data = Buffer.alloc((n * 3 + 1) * n);
-  const stroke = n * 0.04;
   for (let y = 0; y < n; y++) {
     for (let x = 0; x < n; x++) {
-      const u = x + 0.5;
-      const v = y + 0.5;
-      // Clean pitched roof silhouette
-      const roofL = distToSegment(u, v, n * 0.16, n * 0.46, n * 0.5, n * 0.2);
-      const roofR = distToSegment(u, v, n * 0.5, n * 0.2, n * 0.84, n * 0.46);
-      // Base horizon line
-      const base = distToSegment(u, v, n * 0.2, n * 0.78, n * 0.8, n * 0.78);
-      // Two offset tax/CGT comparison bars inside the house
-      const bar1 = distToSegment(u, v, n * 0.36, n * 0.78, n * 0.36, n * 0.48);
-      const bar2 = distToSegment(u, v, n * 0.64, n * 0.78, n * 0.64, n * 0.62);
-      const isLine = Math.min(roofL, roofR, base, bar1) < stroke;
-      const isAccent = bar2 < stroke * 1.1;
-      const color = isAccent ? 0xd9a441 : isLine ? 0xf5f3ec : 0x2f5746;
+      const nx = (x + 0.5) / n - 0.5;
+      const ny = (y + 0.5) / n - 0.5;
+      const adx = Math.abs(nx);
+      // House roof triangle + walls + subtle gold badge dot
+      const inRoof = ny >= -0.32 && ny <= -0.02 && adx <= (ny + 0.34) * 1.15;
+      const inRoofInner = ny >= -0.24 && ny <= -0.02 && adx <= (ny + 0.26) * 1.15;
+      const inWalls = ny > -0.02 && ny <= 0.30 && adx <= 0.27;
+      const inWallsInner = ny > 0.04 && ny <= 0.24 && adx <= 0.20;
+      const inDoor = ny >= 0.08 && ny <= 0.24 && adx <= 0.065;
+      let color = 0x0f766e; // Australian Eucalyptus Teal background
+      if ((inRoof && !inRoofInner) || (inWalls && !inWallsInner) || inDoor) {
+        color = 0xf7f7f4; // Crisp ivory house silhouette
+      } else if (ny >= -0.14 && ny <= -0.06 && adx <= 0.04) {
+        color = 0xfbbf24; // Warm Australian wattle gold accent
+      }
       data.writeUIntBE(color, y * (n * 3 + 1) + 1 + x * 3, 3);
     }
   }

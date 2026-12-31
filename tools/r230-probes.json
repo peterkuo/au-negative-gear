@@ -1,0 +1,223 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "120,000.00",
+      null
+    ],
+    "min": "0",
+    "max": "1000000000",
+    "extra": [
+      [
+        "0",
+        0
+      ],
+      [
+        "120000",
+        12000000
+      ],
+      [
+        "120000.00",
+        12000000
+      ],
+      [
+        "45000.50",
+        4500050
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "120000.123",
+        null
+      ]
+    ],
+    "basis": "AU-AUD-INCOME: Strict non-negative AUD parser (0.00..10000000.00, 2dp / cents, ungrouped, unsigned)"
+  },
+  "fields": {
+    "otherTaxableIncomeAudField": {
+      "field": "otherTaxableIncomeAud",
+      "outputId": "taxSavingAud",
+      "evaluationDate": "2026-10-01",
+      "valid": [
+        "180000.00",
+        585000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "10000000.01",
+          null
+        ],
+        [
+          "120,000.00",
+          null
+        ],
+        [
+          "120000.123",
+          null
+        ]
+      ],
+      "basis": "Annual salary / other assessable income in AUD (0.00..10000000.00, ungrouped, <=2dp)"
+    },
+    "grossRentAudField": {
+      "field": "grossRentAud",
+      "outputId": "netRentalAud",
+      "evaluationDate": "2026-10-01",
+      "valid": [
+        "35000.00",
+        -1000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "5000000.01",
+          null
+        ],
+        [
+          "30,000.00",
+          null
+        ],
+        [
+          "30000.123",
+          null
+        ]
+      ],
+      "basis": "Annual gross rental income in AUD (0.00..5000000.00, ungrouped, <=2dp)"
+    },
+    "deductibleExpensesAudField": {
+      "field": "deductibleExpensesAud",
+      "outputId": "netRentalAud",
+      "evaluationDate": "2026-10-01",
+      "valid": [
+        "40000.00",
+        -1000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "5000000.01",
+          null
+        ],
+        [
+          "45,000.00",
+          null
+        ],
+        [
+          "45000.123",
+          null
+        ]
+      ],
+      "basis": "Annual deductible property expenses in AUD (0.00..5000000.00, ungrouped, <=2dp)"
+    },
+    "includeMedicareLevyField": {
+      "field": "includeMedicareLevy",
+      "outputId": "taxSavingAud",
+      "evaluationDate": "2026-10-01",
+      "valid": [
+        "0",
+        450000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "2",
+          null
+        ],
+        [
+          "true",
+          null
+        ]
+      ],
+      "basis": "Include 2% Resident Medicare Levy enum (1 / 0)"
+    }
+  },
+  "boundaries": {
+    "bracket45kCliff": {
+      "field": "otherTaxableIncomeAud",
+      "outputId": "marginalRateBeforeBps",
+      "evaluationDate": "2026-10-01",
+      "before": [
+        "44999.00",
+        1700
+      ],
+      "at": [
+        "45000.00",
+        1700
+      ],
+      "after": [
+        "45001.00",
+        3200
+      ],
+      "basis": "ATO FY 2026-27 bracket transition at $45,000: 15%+2% (1700 bps) <= $45,000 vs 30%+2% (3200 bps) > $45,000"
+    },
+    "bracket135kCliff": {
+      "field": "otherTaxableIncomeAud",
+      "outputId": "marginalRateBeforeBps",
+      "evaluationDate": "2026-10-01",
+      "before": [
+        "134999.00",
+        3200
+      ],
+      "at": [
+        "135000.00",
+        3200
+      ],
+      "after": [
+        "135001.00",
+        3900
+      ],
+      "basis": "ATO FY 2026-27 bracket transition at $135,000: 30%+2% (3200 bps) <= $135,000 vs 37%+2% (3900 bps) > $135,000"
+    },
+    "bracket190kCliff": {
+      "field": "otherTaxableIncomeAud",
+      "outputId": "marginalRateBeforeBps",
+      "evaluationDate": "2026-10-01",
+      "before": [
+        "189999.00",
+        3900
+      ],
+      "at": [
+        "190000.00",
+        3900
+      ],
+      "after": [
+        "190001.00",
+        4700
+      ],
+      "basis": "ATO FY 2026-27 bracket transition at $190,000: 37%+2% (3900 bps) <= $190,000 vs 45%+2% (4700 bps) > $190,000"
+    }
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "appId": "au-negative-gear",
+  "defaultEvaluationDate": "2026-10-01",
+  "defaults": {
+    "otherTaxableIncomeAud": "120000.00",
+    "grossRentAud": "30000.00",
+    "deductibleExpensesAud": "45000.00",
+    "includeMedicareLevy": "1"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "120,000.00",
+        null
+      ],
+      "min": "0",
+      "max": "1000000000",
+      "extra": [
+        ["0", 0],
+        ["120000", 12000000],
+        ["120000.00", 12000000],
+        ["45000.50", 4500050],
+        ["-1.00", null],
+        ["120000.123", null]
+      ],
+      "basis": "AU-AUD-INCOME: Strict non-negative AUD parser (0.00..10000000.00, 2dp / cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "otherTaxableIncomeAudField": {
+        "field": "otherTaxableIncomeAud",
+        "outputId": "taxSavingAud",
+        "evaluationDate": "2026-10-01",
+        "valid": ["180000.00", 585000],
+        "cases": [["", null], ["-1.00", null], ["10000000.01", null], ["120,000.00", null], ["120000.123", null]],
+        "basis": "Annual salary / other assessable income in AUD (0.00..10000000.00, ungrouped, <=2dp)"
+      },
+      "grossRentAudField": {
+        "field": "grossRentAud",
+        "outputId": "netRentalAud",
+        "evaluationDate": "2026-10-01",
+        "valid": ["35000.00", -1000000],
+        "cases": [["", null], ["-1.00", null], ["5000000.01", null], ["30,000.00", null], ["30000.123", null]],
+        "basis": "Annual gross rental income in AUD (0.00..5000000.00, ungrouped, <=2dp)"
+      },
+      "deductibleExpensesAudField": {
+        "field": "deductibleExpensesAud",
+        "outputId": "netRentalAud",
+        "evaluationDate": "2026-10-01",
+        "valid": ["40000.00", -1000000],
+        "cases": [["", null], ["-1.00", null], ["5000000.01", null], ["45,000.00", null], ["45000.123", null]],
+        "basis": "Annual deductible property expenses in AUD (0.00..5000000.00, ungrouped, <=2dp)"
+      },
+      "includeMedicareLevyField": {
+        "field": "includeMedicareLevy",
+        "outputId": "taxSavingAud",
+        "evaluationDate": "2026-10-01",
+        "valid": ["0", 450000],
+        "cases": [["", null], ["2", null], ["true", null]],
+        "basis": "Include 2% Resident Medicare Levy enum (1 / 0)"
+      }
+    },
+    "boundaries": {
+      "bracket45kCliff": {
+        "field": "otherTaxableIncomeAud",
+        "outputId": "marginalRateBeforeBps",
+        "evaluationDate": "2026-10-01",
+        "before": ["44999.00", 1700],
+        "at": ["45000.00", 1700],
+        "after": ["45001.00", 3200],
+        "basis": "ATO FY 2026-27 bracket transition at $45,000: 15%+2% (1700 bps) <= $45,000 vs 30%+2% (3200 bps) > $45,000"
+      },
+      "bracket135kCliff": {
+        "field": "otherTaxableIncomeAud",
+        "outputId": "marginalRateBeforeBps",
+        "evaluationDate": "2026-10-01",
+        "before": ["134999.00", 3200],
+        "at": ["135000.00", 3200],
+        "after": ["135001.00", 3900],
+        "basis": "ATO FY 2026-27 bracket transition at $135,000: 30%+2% (3200 bps) <= $135,000 vs 37%+2% (3900 bps) > $135,000"
+      },
+      "bracket190kCliff": {
+        "field": "otherTaxableIncomeAud",
+        "outputId": "marginalRateBeforeBps",
+        "evaluationDate": "2026-10-01",
+        "before": ["189999.00", 3900],
+        "at": ["190000.00", 3900],
+        "after": ["190001.00", 4700],
+        "basis": "ATO FY 2026-27 bracket transition at $190,000: 37%+2% (3900 bps) <= $190,000 vs 45%+2% (4700 bps) > $190,000"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "Default & LAW-SPEC Case 1: $120k income, -$15k loss (30%+2% bracket) -> $4,800 saving", {}, {"netRentalAud": -1500000, "taxableWithPropertyAud": 10500000, "incomeTaxBeforeAud": 2652000, "medicareBeforeAud": 240000, "totalTaxBeforeAud": 2892000, "incomeTaxAfterAud": 2202000, "medicareAfterAud": 210000, "totalTaxAfterAud": 2412000, "taxSavingAud": 480000, "afterTaxCashflowAud": -1020000, "marginalRateBeforeBps": 3200, "marginalRateAfterBps": 3200, "gearingStatus": "negative"}, "15000 * (30% + 2%) = $4,800.00; after-tax = -15000 + 4800 = -$10,200.00"],
+    ["O02", "LAW-SPEC Case 2: $180k income, -$20k loss (37%+2% bracket) -> $7,800 saving", {"otherTaxableIncomeAud": "180000.00", "grossRentAud": "25000.00", "deductibleExpensesAud": "45000.00"}, {"netRentalAud": -2000000, "taxableWithPropertyAud": 16000000, "incomeTaxBeforeAud": 4767000, "medicareBeforeAud": 360000, "totalTaxBeforeAud": 5127000, "incomeTaxAfterAud": 4027000, "medicareAfterAud": 320000, "totalTaxAfterAud": 4347000, "taxSavingAud": 780000, "afterTaxCashflowAud": -1220000, "marginalRateBeforeBps": 3900, "marginalRateAfterBps": 3900, "gearingStatus": "negative"}, "20000 * (37% + 2%) = $7,800.00"],
+    ["O03", "LAW-SPEC Case 3: $220k income, -$20k loss (45%+2% bracket) -> $9,400 saving", {"otherTaxableIncomeAud": "220000.00", "grossRentAud": "30000.00", "deductibleExpensesAud": "50000.00"}, {"netRentalAud": -2000000, "taxableWithPropertyAud": 20000000, "incomeTaxBeforeAud": 6487000, "medicareBeforeAud": 440000, "totalTaxBeforeAud": 6927000, "incomeTaxAfterAud": 5587000, "medicareAfterAud": 400000, "totalTaxAfterAud": 5987000, "taxSavingAud": 940000, "afterTaxCashflowAud": -1060000, "marginalRateBeforeBps": 4700, "marginalRateAfterBps": 4700, "gearingStatus": "negative"}, "20000 * (45% + 2%) = $9,400.00"],
+    ["O04", "LAW-SPEC Case 4 (FY26-27 15% bracket): $40k income, -$10k loss -> $1,700 saving", {"otherTaxableIncomeAud": "40000.00", "grossRentAud": "20000.00", "deductibleExpensesAud": "30000.00"}, {"netRentalAud": -1000000, "taxableWithPropertyAud": 3000000, "incomeTaxBeforeAud": 327000, "medicareBeforeAud": 80000, "totalTaxBeforeAud": 407000, "incomeTaxAfterAud": 177000, "medicareAfterAud": 60000, "totalTaxAfterAud": 237000, "taxSavingAud": 170000, "afterTaxCashflowAud": -830000, "marginalRateBeforeBps": 1700, "marginalRateAfterBps": 1700, "gearingStatus": "negative"}, "10000 * (15% + 2%) = $1,700.00 (FY 2026-27 15% lowest bracket)"],
+    ["O05", "LAW-SPEC Case 5 (Positively geared): $100k income, +$10k net rent -> -$3,200 saving (extra tax)", {"otherTaxableIncomeAud": "100000.00", "grossRentAud": "40000.00", "deductibleExpensesAud": "30000.00"}, {"netRentalAud": 1000000, "taxableWithPropertyAud": 11000000, "incomeTaxBeforeAud": 2052000, "medicareBeforeAud": 200000, "totalTaxBeforeAud": 2252000, "incomeTaxAfterAud": 2352000, "medicareAfterAud": 220000, "totalTaxAfterAud": 2572000, "taxSavingAud": -320000, "afterTaxCashflowAud": 680000, "marginalRateBeforeBps": 3200, "marginalRateAfterBps": 3200, "gearingStatus": "positive"}, "10000 * 32% = $3,200.00 extra tax -> saving -$3,200.00"],
+    ["O06", "Tax neutral: rent equals deductible expenses ($30k vs $30k)", {"deductibleExpensesAud": "30000.00"}, {"netRentalAud": 0, "taxableWithPropertyAud": 12000000, "totalTaxBeforeAud": 2892000, "totalTaxAfterAud": 2892000, "taxSavingAud": 0, "afterTaxCashflowAud": 0, "gearingStatus": "neutral"}, "Zero net rental -> $0 tax impact"],
+    ["O07", "Medicare excluded (0%): $120k income, -$15k loss -> $4,500 saving (30% only)", {"includeMedicareLevy": "0"}, {"incomeTaxBeforeAud": 2652000, "medicareBeforeAud": 0, "totalTaxBeforeAud": 2652000, "incomeTaxAfterAud": 2202000, "medicareAfterAud": 0, "totalTaxAfterAud": 2202000, "taxSavingAud": 450000, "afterTaxCashflowAud": -1050000, "marginalRateBeforeBps": 3000, "marginalRateAfterBps": 3000}, "15000 * 30% = $4,500.00"],
+    ["O08", "Medicare excluded (0%): FY26-27 15% bracket $40k/-$10k -> $1,500 saving", {"otherTaxableIncomeAud": "40000.00", "grossRentAud": "20000.00", "deductibleExpensesAud": "30000.00", "includeMedicareLevy": "0"}, {"totalTaxBeforeAud": 327000, "totalTaxAfterAud": 177000, "taxSavingAud": 150000, "afterTaxCashflowAud": -850000, "marginalRateBeforeBps": 1500, "marginalRateAfterBps": 1500}, "10000 * 15% = $1,500.00"],
+    ["O09", "Medicare excluded (0%): 37% bracket $180k/-$20k -> $7,400 saving", {"otherTaxableIncomeAud": "180000.00", "grossRentAud": "25000.00", "deductibleExpensesAud": "45000.00", "includeMedicareLevy": "0"}, {"totalTaxBeforeAud": 4767000, "totalTaxAfterAud": 4027000, "taxSavingAud": 740000, "afterTaxCashflowAud": -1260000, "marginalRateBeforeBps": 3700, "marginalRateAfterBps": 3700}, "20000 * 37% = $7,400.00"],
+    ["O10", "Medicare excluded (0%): 45% bracket $220k/-$20k -> $9,000 saving", {"otherTaxableIncomeAud": "220000.00", "grossRentAud": "30000.00", "deductibleExpensesAud": "50000.00", "includeMedicareLevy": "0"}, {"totalTaxBeforeAud": 6487000, "totalTaxAfterAud": 5587000, "taxSavingAud": 900000, "afterTaxCashflowAud": -1100000, "marginalRateBeforeBps": 4500, "marginalRateAfterBps": 4500}, "20000 * 45% = $9,000.00"],
+    ["O11", "Cross-bracket 45% -> 37%: $200k income, -$20k loss -> $8,600 saving", {"otherTaxableIncomeAud": "200000.00", "grossRentAud": "20000.00", "deductibleExpensesAud": "40000.00"}, {"taxableWithPropertyAud": 18000000, "totalTaxBeforeAud": 5987000, "totalTaxAfterAud": 5127000, "taxSavingAud": 860000, "marginalRateBeforeBps": 4700, "marginalRateAfterBps": 3900}, "10k*47% + 10k*39% = 4700 + 3900 = $8,600.00"],
+    ["O12", "Cross-bracket 37% -> 30%: $145k income, -$20k loss -> $7,100 saving", {"otherTaxableIncomeAud": "145000.00", "grossRentAud": "25000.00", "deductibleExpensesAud": "45000.00"}, {"taxableWithPropertyAud": 12500000, "totalTaxBeforeAud": 3762000, "totalTaxAfterAud": 3052000, "taxSavingAud": 710000, "marginalRateBeforeBps": 3900, "marginalRateAfterBps": 3200}, "10k*39% + 10k*32% = 3900 + 3200 = $7,100.00"],
+    ["O13", "Cross-bracket 30% -> 15%: $55k income, -$20k loss -> $4,900 saving", {"otherTaxableIncomeAud": "55000.00", "grossRentAud": "20000.00", "deductibleExpensesAud": "40000.00"}, {"taxableWithPropertyAud": 3500000, "totalTaxBeforeAud": 812000, "totalTaxAfterAud": 322000, "taxSavingAud": 490000, "marginalRateBeforeBps": 3200, "marginalRateAfterBps": 1700}, "10k*32% + 10k*17% = 3200 + 1700 = $4,900.00"],
+    ["O14", "Cross-bracket 15% -> 0%: $28.2k income, -$20k loss -> $1,900 saving", {"otherTaxableIncomeAud": "28200.00", "grossRentAud": "10000.00", "deductibleExpensesAud": "30000.00"}, {"taxableWithPropertyAud": 820000, "totalTaxBeforeAud": 206400, "totalTaxAfterAud": 16400, "taxSavingAud": 190000, "marginalRateBeforeBps": 1700, "marginalRateAfterBps": 200}, "10k*17% + 10k*2% = 1700 + 200 = $1,900.00"],
+    ["O15", "Below tax-free threshold ($15k income, -$5k loss) -> $100 Medicare saving", {"otherTaxableIncomeAud": "15000.00", "grossRentAud": "10000.00", "deductibleExpensesAud": "15000.00"}, {"incomeTaxBeforeAud": 0, "medicareBeforeAud": 30000, "incomeTaxAfterAud": 0, "medicareAfterAud": 20000, "taxSavingAud": 10000, "marginalRateBeforeBps": 200, "marginalRateAfterBps": 200}, "0% income tax + 2% Medicare on $5k = $100.00"],
+    ["O16", "Below tax-free threshold, no Medicare ($15k income, -$5k loss) -> $0 saving", {"otherTaxableIncomeAud": "15000.00", "grossRentAud": "10000.00", "deductibleExpensesAud": "15000.00", "includeMedicareLevy": "0"}, {"totalTaxBeforeAud": 0, "totalTaxAfterAud": 0, "taxSavingAud": 0, "marginalRateBeforeBps": 0, "marginalRateAfterBps": 0}, "0% income tax and 0% Medicare -> $0.00"],
+    ["O17", "BOUNDARY $18,200 exact: $0 income tax, $364 Medicare", {"otherTaxableIncomeAud": "18200.00", "grossRentAud": "0.00", "deductibleExpensesAud": "0.00"}, {"incomeTaxBeforeAud": 0, "medicareBeforeAud": 36400, "totalTaxBeforeAud": 36400, "taxSavingAud": 0, "marginalRateBeforeBps": 200}, "Exact top of 0% threshold ($18,200)"],
+    ["O18", "BOUNDARY $18,200.01 (no Medicare): enters 15% bracket, 0.15c rounds to 0c", {"otherTaxableIncomeAud": "18200.01", "grossRentAud": "0.00", "deductibleExpensesAud": "0.00", "includeMedicareLevy": "0"}, {"incomeTaxBeforeAud": 0, "totalTaxBeforeAud": 0, "marginalRateBeforeBps": 1500}, "1c * 15% = 0.15c HALF_UP -> 0c; marginal rate = 15%"],
+    ["O19", "BOUNDARY $45,000 exact: $4,020 FY26-27 base tax + $900 Medicare", {"otherTaxableIncomeAud": "45000.00", "grossRentAud": "0.00", "deductibleExpensesAud": "0.00"}, {"incomeTaxBeforeAud": 402000, "medicareBeforeAud": 90000, "totalTaxBeforeAud": 492000, "marginalRateBeforeBps": 1700}, "26800 * 15% = $4,020.00 (not $4,288 FY25-26)"],
+    ["O20", "BOUNDARY $45,001: enters 30% bracket ($4,020.30 income tax)", {"otherTaxableIncomeAud": "45001.00", "grossRentAud": "0.00", "deductibleExpensesAud": "0.00"}, {"incomeTaxBeforeAud": 402030, "medicareBeforeAud": 90002, "totalTaxBeforeAud": 492032, "marginalRateBeforeBps": 3200}, "4020 + 1*30% = $4,020.30; Medicare = $900.02"],
+    ["O21", "BOUNDARY $135,000 exact: $31,020 base tax + $2,700 Medicare", {"otherTaxableIncomeAud": "135000.00", "grossRentAud": "0.00", "deductibleExpensesAud": "0.00"}, {"incomeTaxBeforeAud": 3102000, "medicareBeforeAud": 270000, "totalTaxBeforeAud": 3372000, "marginalRateBeforeBps": 3200}, "4020 + 90000*30% = $31,020.00"],
+    ["O22", "BOUNDARY $135,001: enters 37% bracket ($31,020.37 income tax)", {"otherTaxableIncomeAud": "135001.00", "grossRentAud": "0.00", "deductibleExpensesAud": "0.00"}, {"incomeTaxBeforeAud": 3102037, "medicareBeforeAud": 270002, "totalTaxBeforeAud": 3372039, "marginalRateBeforeBps": 3900}, "31020 + 1*37% = $31,020.37"],
+    ["O23", "BOUNDARY $190,000 exact: $51,370 base tax + $3,800 Medicare", {"otherTaxableIncomeAud": "190000.00", "grossRentAud": "0.00", "deductibleExpensesAud": "0.00"}, {"incomeTaxBeforeAud": 5137000, "medicareBeforeAud": 380000, "totalTaxBeforeAud": 5517000, "marginalRateBeforeBps": 3900}, "31020 + 55000*37% = $51,370.00"],
+    ["O24", "BOUNDARY $190,001: enters 45% bracket ($51,370.45 income tax)", {"otherTaxableIncomeAud": "190001.00", "grossRentAud": "0.00", "deductibleExpensesAud": "0.00"}, {"incomeTaxBeforeAud": 5137045, "medicareBeforeAud": 380002, "totalTaxBeforeAud": 5517047, "marginalRateBeforeBps": 4700}, "51370 + 1*45% = $51,370.45"],
+    ["O25", "Rental loss exceeds salary ($30k income, -$40k loss) -> taxable clamped to $0", {"otherTaxableIncomeAud": "30000.00", "grossRentAud": "10000.00", "deductibleExpensesAud": "50000.00"}, {"netRentalAud": -4000000, "taxableWithPropertyAud": 0, "totalTaxBeforeAud": 237000, "totalTaxAfterAud": 0, "taxSavingAud": 237000, "afterTaxCashflowAud": -3763000}, "max(0, 30000-40000) = 0; full tax of $2,370.00 refunded"],
+    ["O26", "Positive gearing crosses 30% -> 37%: $130k + $10k -> -$3,550 extra tax", {"otherTaxableIncomeAud": "130000.00", "grossRentAud": "40000.00", "deductibleExpensesAud": "30000.00"}, {"netRentalAud": 1000000, "taxableWithPropertyAud": 14000000, "totalTaxBeforeAud": 3212000, "totalTaxAfterAud": 3567000, "taxSavingAud": -355000, "afterTaxCashflowAud": 645000, "marginalRateBeforeBps": 3200, "marginalRateAfterBps": 3900}, "-(5k*32% + 5k*39%) = -$3,550.00"],
+    ["O27", "Positive gearing crosses 15% -> 30%: $40k + $10k -> -$2,450 extra tax", {"otherTaxableIncomeAud": "40000.00", "grossRentAud": "35000.00", "deductibleExpensesAud": "25000.00"}, {"netRentalAud": 1000000, "taxableWithPropertyAud": 5000000, "totalTaxBeforeAud": 407000, "totalTaxAfterAud": 652000, "taxSavingAud": -245000, "afterTaxCashflowAud": 755000, "marginalRateBeforeBps": 1700, "marginalRateAfterBps": 3200}, "-(5k*17% + 5k*32%) = -$2,450.00"],
+    ["O28", "HALF_UP cents rounding in 15% bracket ($30,000.33, -$0.10, no Medicare)", {"otherTaxableIncomeAud": "30000.33", "grossRentAud": "10000.00", "deductibleExpensesAud": "10000.10", "includeMedicareLevy": "0"}, {"netRentalAud": -10, "incomeTaxBeforeAud": 177005, "incomeTaxAfterAud": 177003, "taxSavingAud": 2}, "1180033c*15%=177004.95->177005c; 1180023c*15%=177003.45->177003c; diff=2c"],
+    ["O29", "HALF_UP cents rounding in 37% bracket ($150,000.50 + 2% Medicare)", {"otherTaxableIncomeAud": "150000.50", "grossRentAud": "20000.00", "deductibleExpensesAud": "20000.00"}, {"incomeTaxBeforeAud": 3657019, "medicareBeforeAud": 300001, "totalTaxBeforeAud": 3957020, "taxSavingAud": 0}, "3102000 + round(1500050*37%)=3102000+555019=3657019; med=300001"],
+    ["O30", "ZERO BOUNDARY: all zero inputs", {"otherTaxableIncomeAud": "0.00", "grossRentAud": "0.00", "deductibleExpensesAud": "0.00"}, {"netRentalAud": 0, "taxableWithPropertyAud": 0, "totalTaxBeforeAud": 0, "totalTaxAfterAud": 0, "taxSavingAud": 0, "afterTaxCashflowAud": 0, "gearingStatus": "neutral"}, "All zeros produce $0.00 safely"],
+    ["O31", "Zero salary, +$25k positive rent -> $1,520 tax payable", {"otherTaxableIncomeAud": "0.00", "grossRentAud": "25000.00", "deductibleExpensesAud": "0.00"}, {"netRentalAud": 2500000, "taxableWithPropertyAud": 2500000, "totalTaxBeforeAud": 0, "totalTaxAfterAud": 152000, "taxSavingAud": -152000, "afterTaxCashflowAud": 2348000, "marginalRateBeforeBps": 200, "marginalRateAfterBps": 1700}, "6800*15% + 25000*2% = 1020 + 500 = $1,520.00"],
+    ["O32", "High income $500k, -$50k loss -> $23,500 saving (47%)", {"otherTaxableIncomeAud": "500000.00", "grossRentAud": "50000.00", "deductibleExpensesAud": "100000.00"}, {"netRentalAud": -5000000, "taxableWithPropertyAud": 45000000, "totalTaxBeforeAud": 20087000, "totalTaxAfterAud": 17737000, "taxSavingAud": 2350000, "afterTaxCashflowAud": -2650000}, "50000 * 47% = $23,500.00"],
+    ["O33", "WINDOW START 2026-07-01: Default Case 1", {}, {"totalTaxBeforeAud": 2892000, "totalTaxAfterAud": 2412000, "taxSavingAud": 480000}, "Active on FY 2026-27 start date 2026-07-01", "2026-07-01", "boundary"],
+    ["O34", "WINDOW END 2027-06-30: FY26-27 15% bracket Case 4", {"otherTaxableIncomeAud": "40000.00", "grossRentAud": "20000.00", "deductibleExpensesAud": "30000.00"}, {"totalTaxBeforeAud": 407000, "totalTaxAfterAud": 237000, "taxSavingAud": 170000}, "Active on FY 2026-27 end date 2027-06-30", "2027-06-30", "boundary"]
+  ]
+}

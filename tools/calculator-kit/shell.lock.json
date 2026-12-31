@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "au-negative-gear",
+  "defaultLang": "en",
+  "accent": "#0f766e",
+  "accentSoft": "#ccfbf1",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "be39e770e012accf1170b72629271e47ce5cfc6563853eb92b83062bd1490f74",
+    "site.js": "a43d49fd93a0f046d7bf40d5c222540b728cf6daec1a0efdd46f2d654998f6f6",
+    "download.js": "d7f25eb578f6522407e6e28e4527f93253f22809deae9f231597f5f0f81242fa",
+    "style.css": "4c6e15686e445f05b7c77171258aeef4c563f8238022e274953eba6536c0a27f"
+  }
+}

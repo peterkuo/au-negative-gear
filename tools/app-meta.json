@@ -1,0 +1,64 @@
+{
+  "slug": "au-negative-gear",
+  "region": "AU",
+  "modelFamily": "M04",
+  "defaultLang": "en",
+  "themeColor": "#0f766e",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "AU Negative Gearing Tax Calculator (FY 2026–27)",
+  "displayNameZh": "澳洲房產負扣稅試算 (FY 2026–27)",
+  "shortName": "AU Negative Gearing",
+  "descriptionEn": "Calculate Australian investment property negative gearing tax savings and after-tax cashflow using ATO FY 2026–27 resident tax brackets (15%/30%/37%/45% + 2% Medicare Levy) offline.",
+  "langs": ["en", "zh-TW"],
+  "presets": {
+    "midIncomeLoss": {
+      "otherTaxableIncomeAud": "120000.00",
+      "grossRentAud": "30000.00",
+      "deductibleExpensesAud": "45000.00",
+      "includeMedicareLevy": "1"
+    },
+    "highIncomeLoss": {
+      "otherTaxableIncomeAud": "180000.00",
+      "grossRentAud": "25000.00",
+      "deductibleExpensesAud": "45000.00",
+      "includeMedicareLevy": "1"
+    },
+    "lowBracket15": {
+      "otherTaxableIncomeAud": "40000.00",
+      "grossRentAud": "20000.00",
+      "deductibleExpensesAud": "30000.00",
+      "includeMedicareLevy": "1"
+    },
+    "positiveGeared": {
+      "otherTaxableIncomeAud": "100000.00",
+      "grossRentAud": "40000.00",
+      "deductibleExpensesAud": "30000.00",
+      "includeMedicareLevy": "1"
+    }
+  },
+  "directoryNames": {
+    "en": "AU Negative Gearing Tax (FY 2026–27)",
+    "zh-TW": "澳洲房產負扣稅試算 (FY 2026–27)",
+    "zh-CN": "澳洲房产负扣税试算 (FY 2026–27)",
+    "ja": "豪州ネガティブギアリング節税試算",
+    "ko": "호주 네거티브 기어링 절세 계산기",
+    "es": "Engranaje negativo fiscal (Australia)",
+    "pt": "Negative Gearing Imobiliário (Austrália)",
+    "fr": "Déficit foncier fiscal (Australie)",
+    "de": "Negative Gearing Steuerrechner (AU)",
+    "it": "Negative Gearing Fiscale (Australia)",
+    "ru": "Негативный гиринг и налог (Австралия)",
+    "tr": "Negatif Kaldıraç Vergi (Avustralya)",
+    "ar": "الرفع السلبي العقاري والضريبة (أستراليا)",
+    "hi": "ऑस्ट्रेलिया नेगेटिव गियरिंग कर कैलकुलेटर",
+    "bn": "অস্ট্রেলিয়া নেগেটিভ গিয়ারিং কর ক্যালকুলেটর",
+    "id": "Pajak Negative Gearing (Australia)",
+    "vi": "Khấu trừ lỗ bất động sản (Úc)",
+    "th": "คำนวณภาษี Negative Gearing (ออสเตรเลีย)"
+  },
+  "lawScopeZh": "澳洲 ATO FY 2026–27 個人居民邊際稅率（15%／30%／37%／45% + 2% Medicare Levy）與投資房負扣稅（Negative Gearing）抵稅金額及稅後現金流試算之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "澳洲 FY 2026–27 房產負扣稅節稅金額即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（年度節稅／補稅、淨租金損益、稅後現金流）與完整明細",
+  "phoneReasonZh": "行動裝置快速查算澳洲 FY 2026–27 最新 15% 最低稅率級距下之投資房負扣稅抵稅額",
+  "desktopReasonZh": "桌面瀏覽器核對澳洲 ATO FY 2026–27 稅率級距、負扣稅前後稅額明細與列印存檔"
+}
