@@ -10,7 +10,7 @@
   <meta property="og:title" content="AU Negative Gearing Tax Calculator (FY 2026–27)">
   <meta property="og:description" content="Offline calculator for Australia ATO FY 2026–27 negative gearing rental loss tax offset with the enacted 15% lowest resident tax bracket.">
   <title>AU Negative Gearing Tax Calculator (FY 2026–27)</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ygKk0kfOO4kMb8Lrw1f1tyJwpFjssZFhUEyEz9ff7rY=' 'sha256-XuHPnqdzwIZ2BELTfxYIgIC1478qDHjpZk/rM+HBEQs=' 'sha256-U7ua/l4b+vHYZNe3eYLVJKaG3QQRcmJ9ae159QWpm/A=' 'sha256-kbJT3jS6JZfoYqIceQNxvaJZbDXIPieonQOqI9PDEHU=' 'sha256-taSLrlxLQeDrCUQFarZFzdqlJqHa0itbOn+0vgKBnDA=' 'sha256-SmKwraU6FaRnSfxkomhOvKmT2D/9F3uANTnsdQdogmw=' 'sha256-gPsDzXmFs3rE2rDE7eDaswN9HFcUOtkqcWT9ubi8fGU='; style-src 'sha256-1xcqREUKMTalzQb4xcD0zlRthJVjQ5ea9aow7uNHwyA='; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2nZo/F03oOyroxZzVbhkbNLxnE6PJE+xiRUr5cMzcX4=' 'sha256-AFbKfejmai5lBsvXK/VbG83FG8b3BnDIXdX5Hvd81Pk=' 'sha256-U7ua/l4b+vHYZNe3eYLVJKaG3QQRcmJ9ae159QWpm/A=' 'sha256-kbJT3jS6JZfoYqIceQNxvaJZbDXIPieonQOqI9PDEHU=' 'sha256-taSLrlxLQeDrCUQFarZFzdqlJqHa0itbOn+0vgKBnDA=' 'sha256-SmKwraU6FaRnSfxkomhOvKmT2D/9F3uANTnsdQdogmw=' 'sha256-Rs2BA7duxyF2xjfOPpSNj5c3ofeOVkLx6NIfViuxBuI='; style-src 'sha256-1xcqREUKMTalzQb4xcD0zlRthJVjQ5ea9aow7uNHwyA='; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex">
   <style>
 :root {
@@ -621,9 +621,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <p data-text="fixedVersion"></p>
-  </dialog>
+    <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
+</dialog>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -719,7 +720,8 @@ const messages = {
     clearCorruptOnly: 'Clear storage only',
     resetInputsToo: 'Clear & reset inputs',
     clearFailedNotice: 'Unable to clear browser storage.',
-    retryClear: 'Retry'
+    retryClear: 'Retry',
+    shareApp: "Share this app"
   },
   'zh-TW': {
     title: '澳洲房產負扣稅試算 (FY 2026–27)',
@@ -811,7 +813,8 @@ const messages = {
     clearCorruptOnly: '僅清除儲存資料',
     resetInputsToo: '清除並重設欄位',
     clearFailedNotice: '無法清除瀏覽器儲存資料。',
-    retryClear: '重試'
+    retryClear: '重試',
+    shareApp: "分享這個 App"
   }
 };
 
@@ -8291,6 +8294,20 @@ function mountCalculatorWorkbench(config) {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+  });
 })();
 </script>
 </body>
